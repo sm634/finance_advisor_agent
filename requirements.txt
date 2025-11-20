@@ -1,0 +1,15 @@
+openai
+langchain
+langchain-community
+langchain-openai
+langgraph
+ibm-watsonx-ai
+langchain-ibm
+# Scientific / data libraries
+numpy
+pandas
+matplotlib
+seaborn
+
+# Additional utilities
+python-dotenv
