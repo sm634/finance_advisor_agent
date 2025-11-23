@@ -1,0 +1,11 @@
+model: "granite4:tiny-h"
+prompt: "" # Empty prompt to use default system prompt. Load from prompt files if available.
+stream: false
+options:
+  temperature: 0.0
+  top_p: 0.9
+  top_k: 50
+  repeat_penalty: 1.1
+  num_predict: 150
+  seed: 42
+  num_ctx: 10000

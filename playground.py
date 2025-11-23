@@ -1,16 +1,8 @@
-from dotenv import load_dotenv
-_ = load_dotenv(override=True)
+from agent.model_runner import LocalLLM
+from agent.prompts.granite4_tiny_h_templates import test_prompt
 
-import os
-
-from openai import OpenAI
-client = OpenAI()
-
-response = client.responses.create(
-    model="gpt-5.1",
-    input="Write a short bedtime story about a unicorn."
-)
-
-print(response.output_text)
-
+llm = LocalLLM("granite4:tiny-h")
+response = llm.generate(test_prompt)
+print("Response from LLM:")
+print(response)
 breakpoint()
