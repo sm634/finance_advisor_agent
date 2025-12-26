@@ -20,44 +20,174 @@ Finance Advisor Agent is a comprehensive full-stack application that provides th
 
 ## 🏗️ System Architecture
 
+```mermaid
+graph TB
+    subgraph Frontend["Frontend Layer (React + TypeScript)"]
+        UI[User Interface]
+        Upload[Upload Page]
+        Chat[Chat Page]
+        Analytics[Analytics Page]
+        Goals[Goals Page]
+        UI --> Upload
+        UI --> Chat
+        UI --> Analytics
+        UI --> Goals
+    end
+    
+    subgraph API["API Layer (FastAPI)"]
+        HTTP[HTTP Routes]
+        WS[WebSocket Handler]
+        UploadAPI[Upload Endpoints]
+        ChatAPI[Chat Endpoints]
+        AnalyticsAPI[Analytics Endpoints]
+        GoalsAPI[Goals Endpoints]
+        HTTP --> UploadAPI
+        HTTP --> ChatAPI
+        HTTP --> AnalyticsAPI
+        HTTP --> GoalsAPI
+    end
+    
+    subgraph Core["Core Orchestration (LangGraph)"]
+        Router[Router Agent]
+        State[State Management]
+        Workflow[Workflow Builder]
+        Router --> State
+        Router --> Workflow
+    end
+    
+    subgraph Services["AI Services"]
+        Service1[Service 1: Spending Tracker]
+        Service2[Service 2: What-If Analyzer]
+        Service3[Service 3: Financial Planner]
+        
+        subgraph S1["Spending Tracker Agents"]
+            DataAgent[Data Ingestion Agent]
+            CategoryAgent[Categorization Agent]
+            AnalysisAgent[Analysis Agent]
+            VizAgent[Visualization Agent]
+        end
+        
+        subgraph S2["What-If Analyzer Agents"]
+            ScenarioAgent[Scenario Modeling Agent]
+            ProjectionAgent[Financial Projection Agent]
+            ComparisonAgent[Comparison Agent]
+        end
+        
+        subgraph S3["Financial Planner Agents"]
+            InsightsAgent[Insights Agent]
+            RecommendationAgent[Recommendation Agent]
+            OptimizationAgent[Optimization Agent]
+        end
+        
+        Service1 --> DataAgent
+        Service1 --> CategoryAgent
+        Service1 --> AnalysisAgent
+        Service1 --> VizAgent
+        
+        Service2 --> ScenarioAgent
+        Service2 --> ProjectionAgent
+        Service2 --> ComparisonAgent
+        
+        Service3 --> InsightsAgent
+        Service3 --> RecommendationAgent
+        Service3 --> OptimizationAgent
+    end
+    
+    subgraph Storage["Storage Layer"]
+        VectorDB[(Vector DB<br/>ChromaDB)]
+        Memory[(Conversation<br/>Memory)]
+        Cache[(Result<br/>Cache)]
+    end
+    
+    subgraph LLM["LLM Layer"]
+        Ollama[Ollama LLM<br/>granite3-dense:2b]
+        Embeddings[Embedding Model<br/>nomic-embed-text]
+    end
+    
+    %% Frontend to API connections
+    Upload -->|HTTP POST| UploadAPI
+    Chat -->|WebSocket| WS
+    Analytics -->|HTTP GET| AnalyticsAPI
+    Goals -->|HTTP POST/GET| GoalsAPI
+    
+    %% API to Core connections
+    UploadAPI --> Router
+    ChatAPI --> Router
+    WS --> Router
+    AnalyticsAPI --> Router
+    GoalsAPI --> Router
+    
+    %% Core to Services connections
+    Router --> Service1
+    Router --> Service2
+    Router --> Service3
+    
+    %% Services to Storage connections
+    DataAgent --> VectorDB
+    CategoryAgent --> VectorDB
+    InsightsAgent --> VectorDB
+    RecommendationAgent --> VectorDB
+    
+    Router --> Memory
+    Memory --> VectorDB
+    
+    %% Services to LLM connections
+    DataAgent --> Ollama
+    CategoryAgent --> Ollama
+    ScenarioAgent --> Ollama
+    InsightsAgent --> Ollama
+    RecommendationAgent --> Ollama
+    
+    InsightsAgent --> Embeddings
+    VectorDB --> Embeddings
+    
+    %% Styling
+    classDef frontend fill:#3b82f6,stroke:#1e40af,color:#fff
+    classDef api fill:#8b5cf6,stroke:#6d28d9,color:#fff
+    classDef core fill:#10b981,stroke:#059669,color:#fff
+    classDef service fill:#f59e0b,stroke:#d97706,color:#fff
+    classDef storage fill:#ef4444,stroke:#dc2626,color:#fff
+    classDef llm fill:#ec4899,stroke:#db2777,color:#fff
+    
+    class Upload,Chat,Analytics,Goals,UI frontend
+    class HTTP,WS,UploadAPI,ChatAPI,AnalyticsAPI,GoalsAPI api
+    class Router,State,Workflow core
+    class Service1,Service2,Service3,DataAgent,CategoryAgent,AnalysisAgent,VizAgent,ScenarioAgent,ProjectionAgent,ComparisonAgent,InsightsAgent,RecommendationAgent,OptimizationAgent service
+    class VectorDB,Memory,Cache storage
+    class Ollama,Embeddings llm
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                     Frontend (React + TS)                    │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │  Upload  │  │   Chat   │  │Analytics │  │  Goals   │   │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
-└────────────────────────┬────────────────────────────────────┘
-                         │ HTTP/WebSocket
-┌────────────────────────▼────────────────────────────────────┐
-│                    API Layer (FastAPI)                       │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │  Upload  │  │   Chat   │  │Analytics │  │  Goals   │   │
-│  │  Routes  │  │   WS     │  │  Routes  │  │  Routes  │   │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-┌────────────────────────▼────────────────────────────────────┐
-│              Router Agent (LangGraph)                        │
-│                  Orchestrates Services                       │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-        ┌────────────────┼────────────────┐
-        │                │                │
-┌───────▼──────┐  ┌──────▼──────┐  ┌─────▼────────┐
-│   Service 1  │  │  Service 2  │  │  Service 3   │
-│   Spending   │  │   What-If   │  │  Financial   │
-│   Tracker    │  │   Analyzer  │  │   Planner    │
-└───────┬──────┘  └──────┬──────┘  └─────┬────────┘
-        │                │                │
-        └────────────────┼────────────────┘
-                         │
-        ┌────────────────┼────────────────┐
-        │                │                │
-┌───────▼──────┐  ┌──────▼──────┐  ┌─────▼────────┐
-│  Vector DB   │  │   Memory    │  │    Ollama    │
-│  (ChromaDB)  │  │   Storage   │  │     LLM      │
-└──────────────┘  └─────────────┘  └──────────────┘
-```
+
+### Architecture Layers
+
+1. **Frontend Layer** - React + TypeScript user interface
+   - Upload, Chat, Analytics, and Goals pages
+   - Real-time updates via WebSocket
+   - Interactive data visualizations
+
+2. **API Layer** - FastAPI REST API + WebSocket
+   - HTTP endpoints for CRUD operations
+   - WebSocket for real-time chat
+   - Request validation and error handling
+
+3. **Core Orchestration** - LangGraph router
+   - Routes requests to appropriate services
+   - Manages conversation state
+   - Coordinates multi-agent workflows
+
+4. **AI Services** - Three specialized services
+   - Each service has multiple specialized agents
+   - Agents collaborate to accomplish tasks
+   - LLM-powered decision making
+
+5. **Storage Layer** - Data persistence
+   - ChromaDB for vector storage (RAG)
+   - Conversation memory
+   - Result caching
+
+6. **LLM Layer** - Local AI models
+   - Ollama for text generation
+   - Embedding models for semantic search
+   - 100% local processing
 
 ## 🎨 Three Core Services
 
