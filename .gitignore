@@ -4,7 +4,15 @@ __pycache__/
 *$py.class
 
 # local files
-data/
+# Keep data directory structure but ignore contents
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/scenarios/*
+!data/scenarios/.gitkeep
+data/chroma_db/*
+!data/chroma_db/.gitkeep
 logs/
 
 # C extensions
@@ -209,3 +217,31 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Finance Advisor Agent specific
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+frontend/coverage/
+
+# Data files (keep structure, ignore content)
+*.csv
+*.xlsx
+*.xls
+*.pdf
+!data/knowledge_base/**/*.md
+
+# Model files
+*.gguf
+*.bin
+*.safetensors
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
