@@ -3,6 +3,11 @@ import yaml
 
 
 class LocalLLM:
+    """
+    A wrapper around Ollama's local model runtime.
+    Given a model config name, this class loads the model config and initializes an Ollama client.
+    It can be then used for LLM-related inference.
+    """
     def __init__(self, model_config_name: str):
         
         # set proper model config path
