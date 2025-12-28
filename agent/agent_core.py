@@ -1,6 +1,7 @@
 import asyncio
 import httpx  # for MCP server calls via HTTP
 from model_runner import LocalLLM
+from typing import Any
 
 MCP_SERVER_URL = "http://localhost:8000"
 
@@ -39,6 +40,6 @@ class Agent:
             loop.close()
 
 if __name__ == "__main__":
-    llm = LocalLLM(model_path="models/my_model.gguf", gpu_layers=32)
+    llm = LocalLLM(model_config_name="config/granite4:tiny-h.yaml")
     agent = Agent(llm)
     agent.run_sync()
