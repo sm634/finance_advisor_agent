@@ -1,13 +1,11 @@
 from fastmcp import FastMCP, Context
 import asyncio
-# import your tool modules
-from tools.example_tool import my_tool
 
 mcp = FastMCP("AgentMCPServer")
 
 # Example tool registration
 @mcp.tool
-def my_tool_func(a: int, b: int) -> int:
+async def my_tool_func(a: int, b: int) -> int:
     """Add two numbers (example tool)."""
     return a + b
 
