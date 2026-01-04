@@ -164,10 +164,10 @@ graph TB
    - Real-time updates via WebSocket
    - Interactive data visualizations
 
-2. **API Layer** - FastAPI REST API + WebSocket
-   - HTTP endpoints for CRUD operations
-   - WebSocket for real-time chat
-   - Request validation and error handling
+2. **Interface Layer** - Dual protocol support
+   - **REST API** (`api/routes/`) - Traditional HTTP endpoints for web UI
+   - **MCP Server** (`mcp/server/`) - Model Context Protocol for LLM clients
+   - **MCP Client** (`mcp/client/`) - Connect to external MCP servers for additional tools
 
 3. **Core Orchestration** - LangGraph router
    - Routes requests to appropriate services
@@ -188,6 +188,70 @@ graph TB
    - Ollama for text generation
    - Embedding models for semantic search
    - 100% local processing
+
+### Interface Layer Architecture
+
+```mermaid
+graph TB
+    subgraph "Client Layer"
+        A[Web UI]
+        B[Mobile App]
+        C[Claude/LLM Client]
+        D[External MCP Servers]
+    end
+    
+    subgraph "Interface Layer"
+        E[REST API<br/>api/routes/]
+        F[MCP Server<br/>mcp/server/]
+        G[MCP Client<br/>mcp/client/]
+    end
+    
+    subgraph "Core Agent Layer"
+        H[Agent Core<br/>agent/core/]
+        I[Services<br/>agent/services/]
+        J[Tools<br/>agent/tools/]
+    end
+    
+    A --> E
+    B --> E
+    C --> F
+    F --> H
+    E --> H
+    H --> I
+    H --> J
+    G --> D
+    H --> G
+    
+    classDef client fill:#3b82f6,stroke:#1e40af,color:#fff
+    classDef interface fill:#8b5cf6,stroke:#6d28d9,color:#fff
+    classDef core fill:#10b981,stroke:#059669,color:#fff
+    
+    class A,B,C,D client
+    class E,F,G interface
+    class H,I,J core
+```
+
+**Interface Layer Components:**
+
+1. **REST API** (`api/routes/`)
+   - Traditional HTTP endpoints
+   - Used by web frontend and mobile apps
+   - WebSocket support for real-time chat
+   - CRUD operations for data management
+
+2. **MCP Server** (`mcp/server/`)
+   - Exposes agent capabilities via Model Context Protocol
+   - LLM clients (like Claude) can connect and use agent tools
+   - Provides:
+     - **Tools**: Financial analysis functions (spending tracker, what-if analyzer, etc.)
+     - **Resources**: Access to transaction data and knowledge base
+     - **Prompts**: Pre-built prompt templates for financial planning
+
+3. **MCP Client** (`mcp/client/`)
+   - Connects to external MCP servers
+   - Extends agent capabilities with external tools
+   - Examples: web search, real-time data, third-party APIs
+   - Allows agent to leverage ecosystem of MCP tools
 
 ## 🎨 Three Core Services
 
@@ -281,6 +345,16 @@ finance_advisor_agent/
 │   ├── routes/                  # API endpoints
 │   └── websocket.py             # WebSocket handler
 │
+├── mcp/                          # Model Context Protocol
+│   ├── server/                  # MCP Server (expose agent tools)
+│   │   ├── server.py           # Main server entry point
+│   │   ├── tools/              # Tool definitions
+│   │   ├── resources/          # Resource definitions
+│   │   └── config/             # Server configuration
+│   └── client/                  # MCP Client (use external tools)
+│       ├── client.py           # Client connection manager
+│       └── integrations/       # External tool integrations
+│
 ├── data/                         # Data storage
 │   ├── raw/                     # Raw bank statements
 │   ├── processed/               # Processed data
@@ -299,6 +373,76 @@ finance_advisor_agent/
 ├── PLAN.md                       # Detailed implementation plan
 └── RESTRUCTURE_PLAN.md          # Repository restructure guide
 ```
+
+## 🔌 MCP Integration
+
+The Finance Advisor Agent supports the **Model Context Protocol (MCP)**, enabling seamless integration with LLM clients and external tools.
+
+### MCP Server - Expose Agent Capabilities
+
+The MCP server (`mcp/server/`) exposes the agent's financial tools to LLM clients like Claude:
+
+**Starting the MCP Server:**
+```bash
+# Run the MCP server
+python -m mcp.server.server
+
+# Or use with Claude Desktop (add to claude_desktop_config.json)
+{
+  "mcpServers": {
+    "finance-advisor": {
+      "command": "python",
+      "args": ["-m", "mcp.server.server"],
+      "cwd": "/path/to/finance_advisor_agent"
+    }
+  }
+}
+```
+
+**Available Tools:**
+- `analyze_spending` - Analyze spending patterns for a time period
+- `run_whatif_scenario` - Model financial scenarios and projections
+- `get_financial_recommendations` - Get personalized financial advice
+- `categorize_transaction` - AI-powered transaction categorization
+
+**Available Resources:**
+- `transactions://recent` - Access recent transaction data
+- `knowledge://financial-tips/{category}` - Financial tips from knowledge base
+
+**Available Prompts:**
+- `budget_analysis_prompt` - Comprehensive budget analysis template
+- `debt_payoff_prompt` - Debt payoff planning template
+
+### MCP Client - Use External Tools
+
+The MCP client (`mcp/client/`) allows the agent to connect to external MCP servers:
+
+**Example Usage:**
+```python
+from mcp.client import MCPClient
+
+# Create client
+client = MCPClient()
+
+# Connect to external server (e.g., web search)
+await client.connect("web_search", {
+    "transport": "stdio",
+    "command": "mcp-server-brave-search"
+})
+
+# Use external tool
+result = await client.call_tool(
+    "web_search",
+    "search",
+    {"query": "latest financial news", "limit": 5}
+)
+```
+
+**Benefits:**
+- ✅ **Dual Interface**: Support both REST API and MCP protocol
+- ✅ **LLM Integration**: Direct access for Claude and other LLM clients
+- ✅ **Extensibility**: Connect to external MCP servers for additional capabilities
+- ✅ **Standardized**: Uses industry-standard Model Context Protocol
 
 ## 🚀 Quick Start
 

@@ -1,0 +1,161 @@
+# MCP Server Configuration
+# Configuration for the Finance Advisor Agent MCP Server
+
+server:
+  name: "FinanceAdvisorAgent"
+  version: "0.1.0"
+  description: "AI-powered personal finance advisor with spending tracking, what-if analysis, and financial planning"
+  
+  # Transport configuration
+  transport:
+    type: "stdio"  # stdio, http, or sse
+    # For HTTP transport:
+    # host: "0.0.0.0"
+    # port: 8000
+  
+  # Logging configuration
+  logging:
+    level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Tool configurations
+tools:
+  analyze_spending:
+    enabled: true
+    description: "Analyze spending patterns for a given time period"
+    rate_limit: 100  # requests per minute
+    
+  run_whatif_scenario:
+    enabled: true
+    description: "Run financial what-if scenarios"
+    rate_limit: 50
+    
+  get_financial_recommendations:
+    enabled: true
+    description: "Get personalized financial recommendations"
+    rate_limit: 50
+    
+  categorize_transaction:
+    enabled: true
+    description: "Categorize financial transactions using AI"
+    rate_limit: 200
+
+# Resource configurations
+resources:
+  transactions:
+    enabled: true
+    cache_ttl: 300  # seconds
+    max_results: 1000
+    
+  knowledge_base:
+    enabled: true
+    categories:
+      - budgeting
+      - savings
+      - debt_management
+      - investing
+    cache_ttl: 3600
+
+# Prompt configurations
+prompts:
+  budget_analysis:
+    enabled: true
+    
+  debt_payoff:
+    enabled: true
+    
+  savings_plan:
+    enabled: true
+
+# Integration with agent services
+agent_integration:
+  # Path to agent modules
+  agent_path: "../../agent"
+  
+  # Service configurations
+  services:
+    spending_tracker:
+      enabled: true
+      module: "agent.services.spending_tracker"
+      
+    whatif_analyzer:
+      enabled: true
+      module: "agent.services.whatif_analyzer"
+      
+    financial_planner:
+      enabled: true
+      module: "agent.services.financial_planner"
+  
+  # Storage configuration
+  storage:
+    vector_db:
+      type: "chromadb"
+      path: "../../data/chroma_db"
+      
+    transaction_db:
+      type: "sqlite"
+      path: "../../data/processed/transactions.db"
+  
+  # LLM configuration
+  llm:
+    provider: "ollama"
+    model: "granite3-dense:2b"
+    base_url: "http://localhost:11434"
+    temperature: 0.7
+    max_tokens: 2000
+
+# Security settings
+security:
+  # Rate limiting
+  rate_limiting:
+    enabled: true
+    default_limit: 100  # requests per minute
+    
+  # Authentication (if needed)
+  authentication:
+    enabled: false
+    # type: "api_key"
+    # header: "X-API-Key"
+    
+  # CORS settings (for HTTP transport)
+  cors:
+    enabled: true
+    allowed_origins:
+      - "http://localhost:5173"
+      - "http://localhost:3000"
+
+# Performance settings
+performance:
+  # Caching
+  cache:
+    enabled: true
+    backend: "memory"  # memory, redis
+    ttl: 300
+    
+  # Connection pooling
+  connection_pool:
+    max_connections: 10
+    timeout: 30
+    
+  # Request timeout
+  request_timeout: 60  # seconds
+
+# Monitoring and observability
+monitoring:
+  # Metrics
+  metrics:
+    enabled: true
+    export_interval: 60  # seconds
+    
+  # Health checks
+  health_check:
+    enabled: true
+    interval: 30  # seconds
+    
+  # Tracing
+  tracing:
+    enabled: false
+    # provider: "opentelemetry"
+    # endpoint: "http://localhost:4318"
+
+# Made with Bob
