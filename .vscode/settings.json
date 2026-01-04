@@ -1,5 +1,0 @@
-{
-    "python.analysis.extraPaths": ["${workspaceFolder}"],
-    "python.envFile": "${workspaceFolder}/.env",
-    // Add other settings here if needed
-}
