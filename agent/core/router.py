@@ -206,5 +206,3 @@ async def route_query(llm_manager: LLMManager, user_query: str, user_id: Optiona
     
     # Type cast since LangGraph's ainvoke returns dict[str, Any]
     return final_state  # type: ignore[return-value]
-
-# Made with Bob

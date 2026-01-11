@@ -157,5 +157,3 @@ monitoring:
     enabled: false
     # provider: "opentelemetry"
     # endpoint: "http://localhost:4318"
-
-# Made with Bob

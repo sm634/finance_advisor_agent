@@ -1,12 +1,11 @@
 """
 Enhanced LLM Manager with LangChain integration.
-Migrated and enhanced from agent/model_runner.py
 """
 
 import yaml
 from pathlib import Path
 from typing import Optional, Dict, Any
-from langchain_community.llms import Ollama
+from langchain_ollama import OllamaLLM as Ollama
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableSerializable
@@ -42,9 +41,9 @@ class LLMManager:
         
         # Initialize LangChain Ollama wrapper
         self.llm = Ollama(
-            model=self.config.get("model", "granite3-dense:2b"),
+            model=self.config.get("model", "granite4:tiny-h"),
             base_url=base_url,
-            temperature=self.config.get("temperature", 0.7),
+            temperature=self.config.get("temperature", 0.0),
         )
         
         self.base_url = base_url
@@ -58,12 +57,19 @@ class LLMManager:
         except FileNotFoundError:
             # Return default config if file not found
             return {
-                "model": "granite4-tiny-h",
-                "temperature": 0.7,
-                "top_p": 0.9,
-                "top_k": 40,
-            }
-    
+                    'model': 'granite4:tiny-h',
+                    'prompt': '',  # Empty string
+                    'stream': False,  # Boolean
+                    'options': {
+                        'temperature': 0.0,  # Float
+                        'top_p': 0.9,        # Float
+                        'top_k': 50,         # Integer
+                        'repeat_penalty': 1.1,  # Float
+                        'num_predict': 150,  # Integer
+                        'seed': 42,          # Integer
+                        'num_ctx': 10000     # Integer
+                    }
+                }
     def generate(self, prompt: str, **kwargs) -> str:
         """
         Generate text using direct Ollama client (backward compatible).
@@ -78,7 +84,7 @@ class LLMManager:
         # Merge config with kwargs
         gen_config = {**self.config, **kwargs}
         gen_config["prompt"] = prompt
-        
+
         try:
             response = self.client.generate(**gen_config)
             return response.get("response", "")
@@ -157,5 +163,3 @@ class LLMManager:
     
     def __repr__(self) -> str:
         return f"LLMManager(model={self.model_name}, base_url={self.base_url})"
-
-# Made with Bob

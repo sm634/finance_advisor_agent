@@ -201,5 +201,3 @@ def visualize_workflow(workflow) -> str:
         return workflow.get_graph().draw_mermaid()
     except Exception:
         return "Workflow visualization not available"
-
-# Made with Bob

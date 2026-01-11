@@ -50,5 +50,3 @@ from mcp.server import server as mcp_server
 from mcp.client import client as mcp_client
 
 __all__ = ["mcp_server", "mcp_client"]
-
-# Made with Bob

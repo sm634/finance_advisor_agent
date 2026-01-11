@@ -270,5 +270,3 @@ async def example_usage():
 if __name__ == "__main__":
     # Run example
     asyncio.run(example_usage())
-
-# Made with Bob

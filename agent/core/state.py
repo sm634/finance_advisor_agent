@@ -201,7 +201,5 @@ def clear_error(state: AgentState) -> AgentState:
     """
     state["error"] = None
     state["updated_at"] = datetime.utcnow().isoformat()
-    
-    return state
 
-# Made with Bob
+    return state
